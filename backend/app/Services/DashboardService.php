@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\LearningTask;
+use App\Models\ListeningProgress;
+use App\Models\SpeakingRecord;
 use App\Models\TaskCompletion;
 use App\Models\User;
 use Carbon\Carbon;
@@ -128,6 +130,16 @@ class DashboardService
             ->get()
             ->groupBy(fn (LearningTask $t) => $t->task_date->toDateString());
 
+        $speakingByDate = SpeakingRecord::where('user_id', $user->id)
+            ->whereBetween('recorded_at', [$start->copy()->utc(), $now->copy()->endOfDay()->utc()])
+            ->get()
+            ->groupBy(fn (SpeakingRecord $r) => $r->recorded_at->copy()->timezone($now->timezone)->toDateString());
+
+        $listeningByDate = ListeningProgress::where('user_id', $user->id)
+            ->whereBetween('updated_at', [$start->copy()->utc(), $now->copy()->endOfDay()->utc()])
+            ->get()
+            ->groupBy(fn (ListeningProgress $p) => $p->updated_at->copy()->timezone($now->timezone)->toDateString());
+
         $days = [];
         for ($i = 6; $i >= 0; $i--) {
             $day = $now->copy()->subDays($i);
@@ -136,12 +148,16 @@ class DashboardService
             $completed = $dayTasks->where('is_completed', true)->count();
             $total = $dayTasks->count();
 
+            $speakingSec = $speakingByDate->get($dateKey, collect())->sum('duration_seconds');
+            $listeningSec = $listeningByDate->get($dateKey, collect())->sum('listened_seconds_total');
+            $minutes = (int) round(($speakingSec + $listeningSec) / 60);
+
             $days[] = [
                 'day' => $day->format('D'),
                 'date' => $dateKey,
                 'completed' => $completed,
                 'total' => $total,
-                'minutes' => $completed * 10,
+                'minutes' => $minutes,
             ];
         }
 

@@ -4,9 +4,10 @@ RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libgmp-dev \
+    libpq-dev \
     libzip-dev \
     libonig-dev \
-    && docker-php-ext-install pdo_mysql gmp mbstring zip \
+    && docker-php-ext-install pdo_mysql pdo_pgsql gmp mbstring zip \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 

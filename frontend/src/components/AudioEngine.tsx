@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api';
 import { queueOfflineMutation } from '@/lib/offlineDb';
@@ -67,7 +67,7 @@ export function AudioEngine() {
     }
   };
 
-  const switchToEpisode = async (episodeId: number | null) => {
+  const switchToEpisode = useCallback(async (episodeId: number | null) => {
     if (!episodeId) return;
     try {
       const res = await apiRequest<ApiResponse<EpisodeDetailsPayload>>(`/episodes/${episodeId}`);
@@ -81,7 +81,7 @@ export function AudioEngine() {
     } catch {
       // Ignore navigation error
     }
-  };
+  }, [loadEpisode]);
 
   // Sync play/pause state
   useEffect(() => {
@@ -101,11 +101,12 @@ export function AudioEngine() {
     }
   }, [playbackRate]);
 
-  // Handle explicit seek requests
+  // Handle explicit seek requests without inflating listened delta
   useEffect(() => {
     const el = audioRef.current;
     if (!el || seekRequestSeconds === null) return;
     el.currentTime = seekRequestSeconds;
+    lastSavedTimeRef.current = seekRequestSeconds;
     clearSeekRequest();
   }, [seekRequestSeconds, clearSeekRequest]);
 
@@ -125,7 +126,7 @@ export function AudioEngine() {
     navigator.mediaSession.setActionHandler('seekforward', () => seekBy(10));
     navigator.mediaSession.setActionHandler('previoustrack', () => switchToEpisode(previousEpisodeId));
     navigator.mediaSession.setActionHandler('nexttrack', () => switchToEpisode(nextEpisodeId));
-  }, [currentEpisode, previousEpisodeId, nextEpisodeId, setIsPlaying, seekBy]);
+  }, [currentEpisode, previousEpisodeId, nextEpisodeId, setIsPlaying, seekBy, switchToEpisode]);
 
   // Periodic 5-second progress save
   useEffect(() => {

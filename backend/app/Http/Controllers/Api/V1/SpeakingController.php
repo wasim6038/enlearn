@@ -52,7 +52,12 @@ class SpeakingController extends Controller
             'topic_title' => ['required', 'string', 'max:255'],
             'duration_seconds' => ['required', 'integer', 'min:1', 'max:1800'],
             'transcript_text' => ['nullable', 'string', 'max:5000'],
-            'audio' => ['required', 'file', 'max:15360'],
+            'audio' => [
+                'required',
+                'file',
+                'max:15360',
+                'mimetypes:audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,video/webm',
+            ],
         ]);
 
         $record = $this->speakingService->storeRecording(

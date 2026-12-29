@@ -156,14 +156,21 @@ export function SpeakingPracticePage() {
   };
 
   const playSavedRecord = async (recordId: number) => {
-    const response = await fetch(`${API_BASE}/speaking/records/${recordId}/audio`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) return;
-    const blob = await response.blob();
-    if (playingRecordUrl) URL.revokeObjectURL(playingRecordUrl);
-    const url = URL.createObjectURL(blob);
-    setPlayingRecordUrl(url);
+    try {
+      const response = await fetch(`${API_BASE}/speaking/records/${recordId}/audio`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        addToast({ title: 'Could not load recording', variant: 'error' });
+        return;
+      }
+      const blob = await response.blob();
+      if (playingRecordUrl) URL.revokeObjectURL(playingRecordUrl);
+      const url = URL.createObjectURL(blob);
+      setPlayingRecordUrl(url);
+    } catch {
+      addToast({ title: 'Network error while loading recording', variant: 'error' });
+    }
   };
 
   return (
