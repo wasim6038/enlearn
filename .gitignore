@@ -1,0 +1,44 @@
+# Documentation & explanation files (kept local only)
+/docs/
+/*.md
+backend/README.md
+frontend/README.md
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Dependencies & build artifacts
+/backend/vendor/
+/backend/node_modules/
+/backend/public/build/
+/backend/public/hot/
+/backend/public/storage/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+
+# Local databases, user audio & caches
+/backend/database/*.sqlite
+/backend/storage/app/speaking/
+/backend/storage/logs/*.log
+/backend/storage/*.key
+/backend/.phpunit.cache/
+.phpunit.result.cache
+
+# Logs & OS/Editor files
+*.log
+*.local
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+/.fleet/
+/.zed/
